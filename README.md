@@ -106,8 +106,22 @@ cp example.tfvars terraform.tfvars
 # edit terraform.tfvars with your values
 
 terraform init
-terraform plan  -var-file=terraform.tfvars
+terraform plan -var-file=terraform.tfvars
 ```
+
+**If `create_lfa_role = true`**, the IAM role must exist before the `cloudngfwaws` provider can authenticate. Apply in two steps:
+
+```bash
+# Step 1 — create the IAM role
+terraform apply -var-file=terraform.tfvars \
+  -target=aws_iam_role.lfa \
+  -target=aws_iam_role_policy_attachment.lfa
+
+# Step 2 — create the firewall
+terraform apply -var-file=terraform.tfvars
+```
+
+If `create_lfa_role = false` (using an existing role), a single `terraform apply` is sufficient.
 
 ## Deployment
 

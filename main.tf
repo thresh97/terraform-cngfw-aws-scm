@@ -26,7 +26,14 @@ provider "cloudngfwaws" {
 # Firewall Admin IAM role — use existing or create new.
 #
 # Set create_lfa_role = false to reference an existing role by name.
-# Set create_lfa_role = true to create the role for a named principal.
+# Set create_lfa_role = true to create the role. The trust policy
+# will trust the identity running Terraform (aws_caller_identity).
+#
+# When create_lfa_role = true, apply IAM resources first before the
+# cloudngfwaws provider can authenticate:
+#   terraform apply -target=aws_iam_role.lfa \
+#                   -target=aws_iam_role_policy_attachment.lfa
+#   terraform apply
 # ------------------------------------------------------------------
 
 data "aws_caller_identity" "current" {}
@@ -61,7 +68,11 @@ resource "aws_iam_role_policy_attachment" "lfa" {
 }
 
 locals {
-  lfa_arn = var.create_lfa_role ? aws_iam_role.lfa[0].arn : data.aws_iam_role.lfa[0].arn
+  # Construct the ARN from known values so it is resolved at plan time,
+  # regardless of whether the role is being created or already exists.
+  lfa_arn = var.create_lfa_role ? (
+    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.lfa_role_name}"
+  ) : data.aws_iam_role.lfa[0].arn
 }
 
 # ------------------------------------------------------------------
@@ -76,8 +87,6 @@ resource "cloudngfwaws_ngfw" "this" {
   description = var.description
   account_id  = var.aws_account_id
 
-  # AZ IDs where the firewall will be deployed (e.g. "usw2-az1").
-  # Endpoints are added in a separate apply once the firewall reaches RUNNING.
   az_list = var.az_list
 
   endpoint_mode                    = "CustomerManaged"
@@ -111,7 +120,7 @@ output "firewall_status" {
 }
 
 output "endpoint_service_name" {
-  description = "VPC endpoint service name — use this when creating VPC endpoints in customer VPCs"
+  description = "VPC endpoint service name — pass to VPC endpoint deployments in allowlisted accounts"
   value       = cloudngfwaws_ngfw.this.endpoint_service_name
 }
 
