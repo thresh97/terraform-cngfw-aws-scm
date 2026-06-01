@@ -122,16 +122,6 @@ terraform output firewall_status
 
 Once running, the `endpoint_service_name` output is the single reference point that connects this firewall to the rest of your infrastructure. Pass it to whatever manages your VPC endpoints and route tables — whether that is a separate Terraform deployment, another team's automation, or account-level tooling. Any account in `allowlist_accounts` can attach to the service.
 
-## Migrating an existing LRS-managed firewall to SCM
-
-This is not yet documented by Palo Alto Networks as a formal migration path, but the provider supports it: `link_id` is a mutable (non-ForceNew) field. The expected steps are:
-
-1. In the Cloud NGFW console, go to the firewall → **Firewall Settings → Policy Management**
-2. Remove the local rulestack association
-3. Update your Terraform resource: remove `rulestack`, set `link_id`
-4. `terraform apply`
-
-> Existing LRS policy rules are **not** automatically migrated to SCM. Recreate them in SCM before disassociating the rulestack.
 
 ## Inputs
 
