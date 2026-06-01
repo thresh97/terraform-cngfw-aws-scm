@@ -8,6 +8,8 @@ Deploys a Palo Alto Networks Cloud NGFW for AWS firewall bound to a **Strata Clo
 
 Cloud NGFW supports three policy management modes: Local RuleStack, Panorama, and SCM. This deployment uses SCM by setting `link_id` on the firewall resource instead of `rulestack`. The `link_id` is obtained from the Cloud NGFW console after linking an SCM tenant as a Policy Manager.
 
+> **SCM folder placement:** Firewalls deployed via this method are placed in the **All Firewalls** folder in SCM. As of June 1, 2026 there is no programmatic mechanism to place an AWS Cloud NGFW resource into a specific SCM folder — this must be done manually in the SCM console after deployment.
+
 ## Tenant setup for IaC access
 
 > **Do not use SCM simplified onboarding.** Starting from SCM creates a tenant without going through the Cloud NGFW Tenant console, which means programmatic access can never be enabled — blocking all IaC tooling including this Terraform provider.
