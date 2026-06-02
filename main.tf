@@ -18,8 +18,10 @@ provider "aws" {
 # The provider authenticates to AWS via STS assume role and retrieves a JWT
 # for firewall administration.
 provider "cloudngfwaws" {
-  region  = var.aws_region
-  lfa_arn = local.lfa_arn
+  region        = var.aws_region
+  lfa_arn       = local.lfa_arn
+  host          = "api.${var.aws_region}.aws.cloudngfw.paloaltonetworks.com"
+  mp_region_host = "api.${var.aws_region}.aws.cloudngfw.paloaltonetworks.com"
 }
 
 # ------------------------------------------------------------------
@@ -37,11 +39,6 @@ provider "cloudngfwaws" {
 # ------------------------------------------------------------------
 
 data "aws_caller_identity" "current" {}
-
-data "aws_iam_role" "lfa" {
-  count = var.create_lfa_role ? 0 : 1
-  name  = var.lfa_role_name
-}
 
 resource "aws_iam_role" "lfa" {
   count = var.create_lfa_role ? 1 : 0
@@ -68,11 +65,7 @@ resource "aws_iam_role_policy_attachment" "lfa" {
 }
 
 locals {
-  # Construct the ARN from known values so it is resolved at plan time,
-  # regardless of whether the role is being created or already exists.
-  lfa_arn = var.create_lfa_role ? (
-    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.lfa_role_name}"
-  ) : data.aws_iam_role.lfa[0].arn
+  lfa_arn = "arn:aws:iam::${var.aws_account_id}:role/${var.lfa_role_name}"
 }
 
 # ------------------------------------------------------------------
