@@ -12,16 +12,18 @@ terraform {
 }
 
 provider "aws" {
-  region = var.aws_region
+  region = var.cngfw_mp_region
 }
 
 # The provider authenticates to AWS via STS assume role and retrieves a JWT
 # for firewall administration.
 provider "cloudngfwaws" {
-  region        = var.aws_region
-  lfa_arn       = local.lfa_arn
-  host          = "api.${var.aws_region}.aws.cloudngfw.paloaltonetworks.com"
-  mp_region_host = "api.${var.aws_region}.aws.cloudngfw.paloaltonetworks.com"
+  region         = local.cngfw_region
+  lfa_arn        = local.lfa_arn
+  mp_region      = var.cngfw_mp_region
+  host           = local.cngfw_host
+  v2_host        = local.cngfw_host
+  mp_region_host = local.mp_host
 }
 
 # ------------------------------------------------------------------
@@ -65,7 +67,10 @@ resource "aws_iam_role_policy_attachment" "lfa" {
 }
 
 locals {
-  lfa_arn = "arn:aws:iam::${var.aws_account_id}:role/${var.lfa_role_name}"
+  lfa_arn     = "arn:aws:iam::${var.aws_account_id}:role/${var.lfa_role_name}"
+  cngfw_region = coalesce(var.cngfw_region, var.cngfw_mp_region)
+  cngfw_host  = "api.${local.cngfw_region}.aws.cloudngfw.paloaltonetworks.com"
+  mp_host     = "api.${var.cngfw_mp_region}.aws.cloudngfw.paloaltonetworks.com"
 }
 
 # ------------------------------------------------------------------
@@ -78,7 +83,6 @@ locals {
 resource "cloudngfwaws_ngfw" "this" {
   name        = var.firewall_name
   description = var.description
-  account_id  = var.aws_account_id
 
   az_list = var.az_list
 

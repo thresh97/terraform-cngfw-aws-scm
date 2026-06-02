@@ -1,6 +1,12 @@
-variable "aws_region" {
-  description = "AWS region where the Cloud NGFW tenant is deployed."
+variable "cngfw_mp_region" {
+  description = "AWS region of the Cloud NGFW tenant management plane. Tenant-level constant — used for JWT auth. A single tenant can deploy firewalls into any supported region."
   type        = string
+}
+
+variable "cngfw_region" {
+  description = "AWS region where the firewall is deployed. Drives the data plane API endpoint (host/v2_host). AZ IDs in az_list must be in this region. Defaults to cngfw_mp_region when deploying in the same region as the management plane."
+  type        = string
+  default     = null
 }
 
 variable "aws_account_id" {

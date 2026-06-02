@@ -143,14 +143,15 @@ Once running, the `endpoint_service_name` output is the single reference point t
 
 | Name | Description | Type | Required |
 |---|---|---|---|
-| `aws_region` | AWS region | `string` | yes |
-| `aws_account_id` | AWS account ID that owns the firewall | `string` | yes |
+| `cngfw_mp_region` | Cloud NGFW tenant management plane region (e.g. `us-west-2`). Tenant-level constant used for JWT auth — does not change per deployment. | `string` | yes |
+| `cngfw_region` | Firewall deployment region. Set when deploying into a different region than `cngfw_mp_region`. Omit for same-region deployments. AZ IDs in `az_list` must be in this region. | `string` | no |
+| `aws_account_id` | AWS account ID that owns the LFA role and Cloud NGFW tenant | `string` | yes |
 | `lfa_role_name` | Name of the Firewall Admin IAM role | `string` | yes |
 | `create_lfa_role` | Create the role (`true`) or look up existing (`false`) | `bool` | no (default `false`) |
 | `firewall_name` | Firewall name | `string` | yes |
-| `az_list` | Availability Zone IDs for firewall deployment | `set(string)` | yes |
+| `az_list` | Availability Zone IDs for firewall deployment. Must be in `cngfw_region` (or `cngfw_mp_region` if `cngfw_region` is not set). Must support AWS GWLB. | `set(string)` | yes |
 | `allowlist_accounts` | AWS account IDs permitted to attach VPC endpoints | `set(string)` | no |
-| `scm_link_id` | SCM Policy Manager Link ID from Cloud NGFW console | `string` | yes |
+| `scm_link_id` | SCM Policy Manager Link ID from Cloud NGFW console. SCM links are global — the same link ID works across all deployment regions. | `string` | yes |
 | `description` | Firewall description | `string` | no |
 | `tags` | Tags applied to all resources | `map(string)` | no |
 
@@ -158,6 +159,7 @@ Once running, the `endpoint_service_name` output is the single reference point t
 
 | Name | Description |
 |---|---|
+| `lfa_role_arn` | Firewall Admin IAM role ARN used by the provider |
 | `firewall_id` | Cloud NGFW firewall ID |
 | `firewall_status` | Current firewall status |
 | `endpoint_service_name` | VPC endpoint service name for customer VPC wiring |
